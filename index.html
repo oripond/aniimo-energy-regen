@@ -119,6 +119,8 @@ footer{color:var(--sub);font-size:14px;margin-top:20px}
 .pick select{min-width:0}
 [hidden]{display:none!important}
 .buff .opts label{width:190px;max-width:100%}
+.once{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.once h3{margin:0 0 4px;font-size:14px}.party .once{margin-left:50px}.party .once .buff{padding-left:0}.once .ttl{cursor:default!important}
+@media(max-width:520px){.party .once{margin-left:0}.once .buff .opts{padding-left:0}}
 </style>
 </head>
 <body>
@@ -151,8 +153,8 @@ footer{color:var(--sub);font-size:14px;margin-top:20px}
 </div>
 <details><summary>계산 공식</summary>
 <p class="formula"><b>1초당 회복량 = 2 × 배율 × (1 + 회복 속도 버프 합) + 따로 더해지는 회복</b><br>배율 = 0.9 + 0.9 × 에너지회복 / (6 × 레벨 + 35), 최대 5<br>버프 크기 = 기본값 × (0.8 + 0.0008 × 버프 거는 애니모의 에너지회복), 수치 500에서 최대 1.2배</p>
-<p>연잎룡 화원과 베서스 전하 분출은 따로 더해지고, 받는 쪽 배율이나 회복 속도 버프가 붙지 않습니다. 평타나 스킬로 바로 들어오는 에너지는 들어 있지 않습니다.</p>
-<p>드림쵸, 랑뚠뚠, 연잎룡 버프는 게임에서 재서 확인했고, 나머지 버프는 게임 데이터 값으로 계산합니다.</p></details>
+<p>연잎룡 화원과 베서스 전하 분출은 따로 더해지고, 받는 쪽 배율이나 회복 속도 버프가 붙지 않습니다. 평타로 들어오는 에너지와 롬본이 밴드 멤버, 홀부엉 바람의 숨결, 위치햇풀 장난꾸러기는 들어 있지 않습니다.</p>
+<p>드림쵸, 랑뚠뚠, 연잎룡 버프는 게임에서 재서, 베서스 전하 분출은 게임 표시로 확인했습니다. 나머지는 게임 데이터 값으로 계산합니다.</p></details>
 <footer>게임사와 관련 없는 비공식·비상업 팬 제작 페이지입니다. 게임 이미지의 권리는 게임사에 있습니다. 게임이 업데이트되면 결과가 달라질 수 있습니다. / Made by 튜바얌</footer>
 </div>
 <a class="bar" href="#result" id="bar"></a>
@@ -174,13 +176,39 @@ const SUP={
  랑뚠뚠:[{k:'cold',name:'한류의 역류 (패시브)',need:'Ice',sp:q=>.3*q,t:q=>`실드가 있는 얼음 원소 애니모의 회복 효율 ${P(.3*q)} 증가`}],
  코인포켓:[{k:'dark',name:'다다익선 (패시브)',o:['파티 어둠 애니모',[[1,'1마리'],[2,'2마리'],[3,'3마리'],[4,'4마리']],'dark'],sp:(q,n)=>.05*q*n,t:(q,n)=>`파티 회복 속도 ${P(.05*q*n)} 증가 (어둠 원소 1마리당 ${P(.05*q)})`}],
  연잎룡:[{k:'field',name:'활력의 화원',need:'Grass',flat:q=>3*q,t:q=>`범위 안 풀 원소 애니모가 초당 ${N(3*q)} EP 추가 회복 (12초)`}],
- 베서스:[{k:'charge',name:'전하 분출',flat:q=>q,t:q=>`초당 ${N(q)} EP 추가 회복, 애니모를 바꿔도 이어짐 (12초). 바로 들어오는 15 EP는 계산에서 뺐습니다.`}]};
+ 베서스:[{k:'charge',name:'전하 분출',flat:q=>q,t:q=>`초당 ${N(q)} EP 추가 회복, 애니모를 바꿔도 이어짐 (12초).`}]};
 const SELF={
  스타저드:[{k:'star',name:'유성 활강',sp:()=>.1,t:()=>'같은 대상을 3회 맞히면 회복 속도 10% 증가 (10초)'}],
  누니용사:[{k:'armor',name:'무장 경화 (궁극기)',sp:()=>.1,t:()=>'회복 속도 10% 증가 (15초)'}],
  푹자곰:[{k:'rage',name:'분노 광폭화 (패시브)',sp:()=>.25,t:()=>'광폭화 상태에서 회복 속도 25% 증가 (20초)'}]};
+const X=(k,name,v,t='',m=5,u='회')=>({k:'x-'+k,name,v,t,m,u});
+const BURST={
+ 드림쵸:[X('dance','나비의 춤 (궁극기)',c=>45*c.q,'',3),X('wave','나비의 파동 (강화)',()=>5)],
+ 베서스:[X('charge','전하 분출',()=>15),X('timing','전하 분출 (강화) 타이밍 성공',()=>10,'추가 회복'),X('over','과부하 (패시브)',c=>5*c.q,'에너지가 20 미만일 때 스킬 사용')],
+ 레코라:[X('ult','밀물 바다의 과거의 소리 (궁극기)',c=>30*c.q,'',3),X('note','파도의 여운 (패시브)',c=>12*c.q,'파도 음표 2마디 소모, 스킬 한 번에 최대 3회',9)],
+ 홀부엉:[X('ult','어질어질 (궁극기)',c=>28*c.q,'',3)],
+ 로열비:[X('ult','왕의 지배 (궁극기)',c=>30*c.q,'초당 회복 3초 합계',3),X('cast','벌왕의 가호 (패시브)',c=>7.5*c.q,'스킬을 써서 맞혔을 때',10)],
+ 랑뚠뚠:[X('ult','오로라의 벽 (궁극기)',c=>20*c.q,'',3),X('ring','폭발 얼음 고리',c=>20*c.q,'파도 뒤집기 상태에서 사용')],
+ 판타쵸:[X('fly','환영 나비',()=>20,'나비와 닿은 애니모')],
+ 루나티아:[X('moon','달빛의 세례',()=>20)],
+ 플레어리온:[X('sun','성광의 축복',()=>20),X('ring','성광의 축복 (태양의 고리)',()=>25)],
+ 구미젤:[X('mud','달콤한 진흙',c=>7*c.q,'획득 1개당',10,'개'),X('mud2','커진 달콤한 진흙',c=>9*c.q,'획득 1개당',10,'개')],
+ 코랄드래곤:[X('ult','산호 감옥 (궁극기)',c=>30*c.rate,'받는 애니모 배율 적용',3),X('reef','산호 군락 (패시브)',c=>5*c.q*c.rate,'등장할 때 파티 땅 애니모 1마리당, 받는 애니모 배율 적용',12,'마리'),X('thorn','산호 가시 기생',c=>c.q*c.own,'가시가 붙은 동안 땅 피해 1회당',40)],
+ 코인포켓:[X('coin','금화 격려',c=>20*c.q,'표시가 붙은 대상을 무력화하거나 처치'),X('ult','저축 지원 (궁극기)',c=>4*c.q,'표시가 붙은 1초당',30,'초')],
+ 일렁깨비:[X('rush','고스트 러시',c=>4*c.q,'대상의 불 상태 이상 1중첩당 (한 번에 최대 9)',27,'중첩'),X('rushx','고스트 러시 (강화)',c=>4*c.q2,'대상의 불 상태 이상 1중첩당 (한 번에 최대 9)',27,'중첩'),X('hit','고스트 러시 (강화) 명중',()=>5)],
+ 폼폼버드:[X('pop','뽀글뽀글존',c=>5*c.q2,'터뜨린 거품 1개당',18,'개'),X('pool','뽀글뽀글존 물웅덩이 흡수',()=>10)],
+ 위치햇풀:[X('yell','텐션 사운드',()=>10),X('yellx','텐션 사운드 (강화)',()=>15)],
+ 디텍배트:[X('kick','그림자 킥',()=>15),X('fan','물 부채꼴 공격',()=>10,'약점 마크가 있는 대상')],
+ 볼트밍:[X('dash','충전 충격',()=>5,'치명타일 때',10)],
+ 볼트맨티스:[X('crit','볼트 차지 (패시브)',()=>4,'스킬 치명타',20)],
+ 가챠코:[X('blue','강화 버블 (파란색)',c=>5*c.own,'',10)],
+ 벌크비:[X('honey','꿀즙 운반 (패시브)',()=>4,'꿀즙 1개당',20,'개')],
+ 캡틴크랩:[X('gold','격투',()=>4,'명중했을 때',10)],
+ 샹들라젤리:[X('water','워터 블래스트',()=>2,'맞히는 1초당',30,'초')]};
+const supOf=id=>SUP[AN[id].n]||[],burstOf=id=>BURST[AN[id].n]||[];
+const ctx=(s,ep)=>({q:qOf(ep),q2:Math.min(1.4,.8+.0012*(+ep||0)),rate:rateOf(+s.lv||1,+s.ep||0),own:rateOf(+s.lv||1,+ep||0)});
 const FOODS=[{id:'none',n:'음식 없음',sp:0,t:''},{id:'7000106',n:'스노우 아인슈페너',sp:.05,t:'파티 전체 에너지 회복 효율 5% 증가 (10분)'}];
-const ownOf=id=>[...(SELF[AN[id].n]||[]),...(SUP[AN[id].n]||[])];
+const ownOf=id=>[...(SELF[AN[id].n]||[]),...supOf(id)];
 const darkOf=s=>Math.min(4,Math.max(1,[s.a,...s.party.map(p=>p.id)].filter(i=>i&&AN[i].e.includes('Dark')).length));
 const nOf=(s,b,x={})=>b.o?x.n??(b.o[2]==='dark'?darkOf(s):b.o[2]):0;
 const whyNot=(b,s)=>b.need&&!AN[s.a].e.includes(b.need)?`${EN[b.need]} 원소 애니모에게만 적용됩니다`:'';
@@ -188,11 +216,12 @@ function calc(s,skip){
  const act=[],seen={},off=[];let sp=0,flat=0;
  const add=(b,q,n,who)=>{if(seen[b.k]||whyNot(b,s))return;seen[b.k]=1;act.push([b.k,`${who} ${b.name}`]);if(b.k===skip)return;if(b.sp)sp+=b.sp(q,n);if(b.flat)flat+=b.flat(q,n)};
  for(const b of ownOf(s.a)){const x=(s.own||{})[b.k]||{};if(x.on)add(b,qOf(s.ep),nOf(s,b,x),AN[s.a].n)}
- for(const p of s.party)if(p.id)for(const b of SUP[AN[p.id].n]||[]){const x=p.b[b.k]||{};if(x.on??!b.off)add(b,qOf(p.ep),nOf(s,b,x),AN[p.id].n)}
+ for(const p of s.party)if(p.id)for(const b of supOf(p.id)){const x=p.b[b.k]||{};if(x.on??!b.off)add(b,qOf(p.ep),nOf(s,b,x),AN[p.id].n)}
  const f=FOODS.find(f=>f.id===s.food);if(f&&f.sp)add({k:'food',name:f.n,sp:()=>f.sp},1,0,'음식');
  if(+s.etc)add({k:'etc',name:'회복 속도 버프',sp:()=>s.etc/100},1,0,'기타');
+ const once=[];for(const[id,ep,g]of[[s.a,s.ep,s.own||{}],...s.party.map(p=>[p.id,p.ep,p.b])])if(id)for(const b of burstOf(id)){const n=+(g[b.k]||{}).n||0;if(n)once.push([`${AN[id].n} ${b.name}`,n,b.v(ctx(s,ep))*n,b.u])}
  const rate=rateOf(+s.lv||1,+s.ep||0),base=BASE*rate,nat=base*(1+sp);
- return{rate,base,sp,nat,flat,total:nat+flat,act}}
+ return{rate,base,sp,nat,flat,total:nat+flat,act,once,burst:once.reduce((a,x)=>a+x[2],0)}}
 const $=i=>document.getElementById(i),KEY='aniimo-ep-1';
 const im=k=>k?`<img src="data:image/webp;base64,${IMG[k]}" alt="">`:'',elImg=e=>im('ui_icontmp_element_'+e.toLowerCase());
 const ORDER=['Fire','Water','Grass','Electric','Ice','Wind','Rock','Dark','Holy'];
@@ -201,7 +230,7 @@ const pc=x=>(x<-.0005?'−':'+')+Math.abs(x*100).toFixed(1)+'%';
 const blank=()=>({a:DATA.find(a=>a.e[0]===ORDER[0]).id,lv:70,ep:'',own:{},party:[0,1,2].map(()=>({id:'',ep:'',b:{}})),food:'none',etc:''});
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
 let S,open=true,tab=ORDER[0],base=null;
-const SUPS=DATA.filter(a=>SUP[a.n]),pOpen=[null,null,null];
+const SUPS=DATA.filter(a=>SUP[a.n]||BURST[a.n]),pOpen=[null,null,null];
 const byEl=(L,e)=>L.filter(a=>a.e.includes(e)).sort((a,b)=>(b.e[0]===e)-(a.e[0]===e));
 const card=(a,attr)=>`<button type="button" ${attr}>${im(a.h)||elImg(a.e[0])}<span>${a.n}${a.e.length>1?`<small>${a.e.map(e=>EN[e]).join('·')}</small>`:''}</span></button>`;
 function fillCards(){$('els').innerHTML=ORDER.map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===tab}">${elImg(e)}${EN[e]}</button>`).join('');
@@ -219,9 +248,10 @@ $('party').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const d
  if(d.pe){pOpen[i]=pOpen[i]===d.pe?null:d.pe;fillPick(i);$('pEls'+i).querySelector(`[data-pe=${d.pe}]`).focus({preventScroll:true})}
  else{const e=pOpen[i]||ORDER[0],id=d.pa||'',p=S.party[i];if(id!==p.id)S.party[i]={id,ep:'',b:{}};pOpen[i]=null;fillParty(i);draw();$('pEls'+i).querySelector(`[data-pe=${e}]`).focus({preventScroll:true})}};
 const buffRow=(b,w,on)=>`<div class="buff"><label class="ttl"><input type="checkbox" data-w="${w}" data-k="${b.k}"${on?' checked':''}><span><b>${b.name}</b><span class="desc" id="d-${w}-${b.k}"></span></span></label>${b.o?`<div class="opts"><label>${b.o[0]}<select id="n-${w}-${b.k}" data-wn="${w}" data-k="${b.k}">${b.o[1].map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label></div>`:''}</div>`;
-function fillOwn(){const L=ownOf(S.a);$('own').hidden=!L.length;$('own').innerHTML=L.length?'<h3>이 애니모가 직접 쓰는 버프</h3>'+L.map(b=>buffRow(b,'own',(S.own[b.k]||{}).on)).join(''):''}
-function fillParty(i){const p=S.party[i],L=p.id?SUP[AN[p.id].n]:[];fillPick(i);$('pName'+i).textContent=p.id?label(AN[p.id]):'선택 안 함';$('pName'+i).className='pname'+(p.id?'':' dim');$('pClr'+i).hidden=!p.id;
- $('pe'+i).value=p.ep;$('pe'+i).disabled=!p.id;$('pPic'+i).innerHTML=p.id?im(AN[p.id].h):'';$('pb'+i).innerHTML=L.map(b=>buffRow(b,i,(p.b[b.k]||{}).on??!b.off)).join('')}
+const onceRows=(id,w)=>{const L=burstOf(id);return L.length?`<div class="once"><h3>한 번에 들어오는 회복</h3>${L.map(b=>`<div class="buff"><div class="ttl"><span><b>${b.name}</b><span class="desc" id="d-${w}-${b.k}"></span></span></div><div class="opts"><label>횟수<select data-wn="${w}" data-k="${b.k}">${Array.from({length:b.m+1},(_,i)=>`<option value="${i}"${i===((bag(w)[b.k]||{}).n||0)?' selected':''}>${i?i+b.u:'안 씀'}</option>`).join('')}</select></label></div></div>`).join('')}</div>`:''};
+function fillOwn(){const L=ownOf(S.a),o=onceRows(S.a,'own');$('own').hidden=!L.length&&!o;$('own').innerHTML=(L.length?'<h3>이 애니모가 직접 쓰는 버프</h3>'+L.map(b=>buffRow(b,'own',(S.own[b.k]||{}).on)).join(''):'')+o}
+function fillParty(i){const p=S.party[i],L=p.id?supOf(p.id):[];fillPick(i);$('pName'+i).textContent=p.id?label(AN[p.id]):'선택 안 함';$('pName'+i).className='pname'+(p.id?'':' dim');$('pClr'+i).hidden=!p.id;
+ $('pe'+i).value=p.ep;$('pe'+i).disabled=!p.id;$('pPic'+i).innerHTML=p.id?im(AN[p.id].h):'';$('pb'+i).innerHTML=L.map(b=>buffRow(b,i,(p.b[b.k]||{}).on??!b.off)).join('')+(p.id?onceRows(p.id,i):'')}
 function fill(o=false){pOpen.fill(null);open=o;tab=AN[S.a].e[0];fillCards();fillOwn();$('lv').value=S.lv;$('ep').value=S.ep;$('etc').value=S.etc;$('food').value=S.food;[0,1,2].forEach(fillParty)}
 const num=(v,m)=>v===''?'':Math.min(m,Math.max(0,+v||0));
 const bag=w=>w==='own'?S.own:S.party[w].b;
@@ -238,20 +268,22 @@ function draw(){const r=calc(S),seen={},o=$('out');$('picked').textContent=`(선
  const desc=(b,w,x,on,ep)=>{const n=nOf(S,b,x),no=whyNot(b,S)||(on&&seen[b.k]?'같은 버프가 이미 있어 한 번만 적용됩니다':''),e=ep===''&&/q/.test(String(b.sp||b.flat));if(on)seen[b.k]=1;
   const d=$(`d-${w}-${b.k}`);d.textContent=[b.t(qOf(ep),n).replace(/\.$/,''),no,e?'이 애니모의 에너지회복을 넣어야 정확합니다':''].filter(Boolean).join('. ');d.className='desc'+((no||e)&&on?' no':'');if(b.o)$(`n-${w}-${b.k}`).value=n};
  for(const b of ownOf(S.a)){const x=S.own[b.k]||{};desc(b,'own',x,!!x.on,S.ep)}
- S.party.forEach((p,i)=>{if(p.id)for(const b of SUP[AN[p.id].n]){const x=p.b[b.k]||{};desc(b,i,x,x.on??!b.off,p.ep)}});
+ S.party.forEach((p,i)=>{if(p.id)for(const b of supOf(p.id)){const x=p.b[b.k]||{};desc(b,i,x,x.on??!b.off,p.ep)}});
+ for(const[w,id,ep]of[['own',S.a,S.ep],...S.party.map((p,i)=>[i,p.id,p.ep])])if(id)for(const b of burstOf(id)){const e=ep===''&&/c\.(q|own)/.test(String(b.v)),d=$(`d-${w}-${b.k}`);d.textContent=`${b.t?b.t+'. ':''}1${b.u}에 ${N(b.v(ctx(S,ep)))} EP`+(e?'. 이 애니모의 에너지회복을 넣어야 정확합니다':'');d.className='desc'+(e&&(bag(w)[b.k]||{}).n?' no':'')}
  const f=FOODS.find(f=>f.id===S.food);$('fPic').innerHTML=f.sp?im('ui_item_'+f.id):'';$('fD').textContent=f.t;store.set(S);
  const miss=!+S.lv?'레벨을 넣으세요.':S.ep===''?'에너지회복을 넣으세요.':'';
  if(miss){o.innerHTML=`<p class="msg" role="status">${miss}</p>`;$('bar').textContent=miss;return}
  let h=`<div class="big"><div class="crit"><span>1초당</span><strong>${r.total.toFixed(2)}<span class="unit" style="display:inline">EP</span></strong></div><div><span>한 칸(10 EP) 차는 시간</span><strong>${(10/r.total).toFixed(1)}<span class="unit" style="display:inline">초</span></strong></div></div>`;
  h+=`<table class="sub"><thead><tr><th>내역</th><th>1초당 EP</th></tr></thead><tbody><tr><td>버프 없을 때 (배율 ${r.rate.toFixed(3)})</td><td>${r.base.toFixed(2)}</td></tr>${r.sp?`<tr><td>회복 속도 +${P(r.sp)}</td><td>+${(r.nat-r.base).toFixed(2)}</td></tr>`:''}${r.flat?`<tr><td>따로 더해지는 회복</td><td>+${r.flat.toFixed(2)}</td></tr>`:''}</tbody></table>`;
- h+=`<table class="sub"><thead><tr><th>모을 에너지</th><th>걸리는 시간</th></tr></thead><tbody>${[30,50,100].map(x=>`<tr><td>${x} EP (${x/10}칸)</td><td>${(x/r.total).toFixed(1)}초</td></tr>`).join('')}</tbody></table>`;
+ if(r.once.length)h+=`<table class="sub"><thead><tr><th>한 번에 들어오는 회복</th><th>EP</th></tr></thead><tbody>${r.once.map(([n,c,v,u])=>`<tr><td>${n} (${c}${u})</td><td>+${v.toFixed(1)}</td></tr>`).join('')}${r.once.length>1?`<tr><td>합계</td><td>+${r.burst.toFixed(1)}</td></tr>`:''}</tbody></table>`;
+ h+=`<table class="sub"><thead><tr><th>모을 에너지</th><th>걸리는 시간</th></tr></thead><tbody>${[30,50,100].map(x=>`<tr><td>${x} EP (${x/10}칸)</td><td>${x>r.burst?((x-r.burst)/r.total).toFixed(1)+'초':'바로'}</td></tr>`).join('')}</tbody></table>`;if(r.burst)h+='<p class="msg">한 번에 들어오는 회복을 먼저 받고 남은 만큼 채우는 시간입니다.</p>';
  if(base!==null)h+=`<p class="cmp">저장한 기준보다 회복량 <b>${pc(r.total/base-1)}</b></p>`;
  const g=r.act.map(([k,n])=>[n,r.total/calc(S,k).total-1]).sort((a,b)=>b[1]-a[1]);
  if(g.length)h+=`<h3>버프별로 오른 회복량</h3><table style="margin-top:0"><tbody>${g.map(([n,x])=>`<tr><td>${n}</td><td>${pc(x)}</td></tr>`).join('')}</tbody></table><p class="msg">각 버프를 하나만 껐을 때와 비교한 값입니다. 버프가 모두 켜져 있는 동안 기준입니다.</p>`;
  o.innerHTML=h;$('bar').innerHTML=`<span class="c">1초당<b>${r.total.toFixed(2)} EP</b></span><span>한 칸<b>${(10/r.total).toFixed(1)}초</b></span>`}
 $('save').onclick=()=>{if(S.ep!==''&&+S.lv){base=calc(S).total;draw()}};
 $('reset').onclick=()=>{S=blank();base=null;fill(true);draw()};
-S=store.get();try{if(!AN[S.a]||S.party.length!==3||S.party.some(p=>p.id&&!SUP[AN[p.id].n]))throw 0;fill();draw()}catch(e){S=blank();fill(true);draw()}
+S=store.get();try{if(!AN[S.a]||S.party.length!==3||S.party.some(p=>p.id&&!SUP[AN[p.id].n]&&!BURST[AN[p.id].n]))throw 0;fill();draw()}catch(e){S=blank();fill(true);draw()}
 </script>
 </body>
 </html>
