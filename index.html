@@ -170,29 +170,29 @@ const BASE=2;
 const K=(k,name,o)=>({k,name,...o}),UP='강화 스킬';
 const CLEANSE=K('cleanse','정화의 나비춤',{off:1,sp:()=>.2,s:10,d:'디버프 해제에 성공했을 때'});
 const SUP={
- 드림쵸:[K('wave','나비의 파동',{e:UP,sp:c=>.3*c.q,s:20,once:c=>c.e?5:0}),K('dance','나비의 춤 (궁극기)',{once:c=>45*c.q,m:3}),CLEANSE],
+ 드림쵸:[K('wave','나비의 파동',{e:UP,sp:c=>.3*c.q,s:20,once:c=>c.e?5:0}),K('dance','나비의 춤 (궁극기)',{once:c=>45*c.q}),CLEANSE],
  판타쵸:[K('fly','환영 나비',{once:()=>20,d:'나비와 닿은 애니모'}),CLEANSE],
- 홀부엉:[K('owl','미혹의 파동 충전',{e:UP,o:['대상 상태',[[0,'보통'],[1,'미혹·무력화']],0],sp:c=>(c.n?(c.e?.4:.35):(c.e?.3:.2))*c.q,s:20}),K('dizzy','어질어질 (궁극기)',{once:c=>28*c.q,m:3})],
- 레코라:[K('hall','밀물 바다의 과거의 소리 (궁극기)',{sp:c=>.25*c.q,s:10,once:c=>30*c.q,m:3,d:'속도 증가는 음악의 전당 안에서'}),K('note','파도의 여운 (패시브)',{off:1,once:c=>12*c.q,m:9,d:'파도 음표 2마디 소모, 스킬 한 번에 최대 3회'})],
- 랑뚠뚠:[K('cold','한류의 역류 (패시브)',{need:'Ice',sp:c=>.3*c.q,d:'실드가 있는 얼음 원소 애니모'}),K('ring','폭발 얼음 고리',{once:c=>20*c.q,d:'파도 뒤집기 상태에서 사용'}),K('wall','오로라의 벽 (궁극기)',{once:c=>20*c.q,m:3})],
- 코인포켓:[K('dark','다다익선 (패시브)',{o:['파티 어둠 애니모',[[1,'1마리'],[2,'2마리'],[3,'3마리'],[4,'4마리']],'dark'],sp:c=>.05*c.q*c.n,d:'어둠 원소 애니모 수만큼'}),K('coin','금화 격려',{once:c=>20*c.q,d:'표시가 붙은 대상을 무력화하거나 처치'}),K('save','저축 지원 (궁극기)',{off:1,once:c=>4*c.q,m:30,u:'초',d:'표시가 붙은 시간'})],
+ 홀부엉:[K('owl','미혹의 파동 충전',{e:UP,sp:c=>(c.e?.3:.2)*c.q,s:20,d:c=>`미혹·무력화 대상을 맞히면 ${P((c.e?.4:.35)*c.q)}`}),K('dizzy','어질어질 (궁극기)',{once:c=>28*c.q})],
+ 레코라:[K('hall','밀물 바다의 과거의 소리 (궁극기)',{sp:c=>.25*c.q,s:10,once:c=>30*c.q,d:'속도 증가는 음악의 전당 안에서'}),K('note','파도의 여운 (패시브)',{off:1,once:c=>12*c.q,d:'파도 음표 2마디 소모'})],
+ 랑뚠뚠:[K('cold','한류의 역류 (패시브)',{need:'Ice',sp:c=>.3*c.q,d:'실드가 있는 얼음 원소 애니모'}),K('ring','폭발 얼음 고리',{once:c=>20*c.q,d:'파도 뒤집기 상태에서 사용'}),K('wall','오로라의 벽 (궁극기)',{once:c=>20*c.q})],
+ 코인포켓:[K('dark','다다익선 (패시브)',{sp:c=>.05*c.q*c.dark,d:c=>`파티 어둠 원소 애니모 ${c.dark}마리`}),K('coin','금화 격려',{once:c=>20*c.q,d:'표시가 붙은 대상을 무력화하거나 처치'}),K('save','저축 지원 (궁극기)',{off:1,once:c=>40*c.q,d:'10초 동안 들어오는 합계'})],
  연잎룡:[K('field','활력의 화원',{need:'Grass',flat:c=>3*c.q,s:12,d:'범위 안 풀 원소 애니모'})],
  베서스:[K('charge','전하 분출',{e:'강화 스킬 (타이밍 성공)',flat:c=>c.q,s:12,once:c=>c.e?25:15}),K('over','과부하 (패시브)',{off:1,once:c=>5*c.q,d:'에너지가 20 미만일 때 스킬 사용'})],
- 로열비:[K('king','왕의 지배 (궁극기)',{once:c=>30*c.q,m:3,d:'3초 동안 들어오는 합계'}),K('cast','벌왕의 가호 (패시브)',{once:c=>7.5*c.q,m:10,d:'스킬을 써서 맞혔을 때'})],
+ 로열비:[K('king','왕의 지배 (궁극기)',{once:c=>30*c.q,d:'3초 동안 들어오는 합계'}),K('cast','벌왕의 가호 (패시브)',{once:c=>7.5*c.q,d:'스킬을 써서 맞혔을 때'})],
  루나티아:[K('moon','달빛의 세례',{once:()=>20})],
  플레어리온:[K('sun','성광의 축복',{e:'태양의 고리',once:c=>c.e?25:20})],
- 구미젤:[K('mud','열정 맥스 어택',{e:UP,once:c=>(c.e?9:7)*c.q,m:10,u:'개',d:c=>c.e?'커진 달콤한 진흙 획득':'달콤한 진흙 획득'})],
- 코랄드래곤:[K('jail','산호 감옥 (궁극기)',{once:c=>30*c.rate,m:3}),K('thorn','산호 가시 기생',{off:1,e:UP,o:['땅 피해 횟수',[5,10,15,20,25,30,35,40].map(i=>[i,i+'회']),10],once:c=>Math.min(c.e?40:30,c.n)*c.q*c.own,d:c=>`땅 피해 ${c.e?40:30}회까지`}),K('reef','산호 군락 (패시브)',{o:['파티 땅 애니모',[[1,'1마리'],[2,'2마리'],[3,'3마리'],[4,'4마리']],'rock'],once:c=>5*c.q*c.n*c.rate,d:'등장할 때'})],
- 일렁깨비:[K('rush','고스트 러시',{e:UP,o:['불 상태 이상',[1,2,3,4,5,6,7,8,9].map(i=>[i,i+'중첩']),9],once:c=>c.e?5+4*c.q2*c.n:4*c.q*c.n})],
- 폼폼버드:[K('pop','뽀글뽀글존',{o:['터뜨린 거품',[1,2,3,4,5,6].map(i=>[i,i+'개']),6],once:c=>5*c.q2*c.n}),K('pool','뽀글뽀글존 물웅덩이 흡수',{off:1,once:()=>10})],
+ 구미젤:[K('mud','열정 맥스 어택',{e:UP,once:c=>(c.e?18:14)*c.q,d:c=>c.e?'커진 달콤한 진흙 2개 획득':'달콤한 진흙 2개 획득'})],
+ 코랄드래곤:[K('jail','산호 감옥 (궁극기)',{once:c=>30*c.rate}),K('thorn','산호 가시 기생',{off:1,e:UP,once:c=>(c.e?40:30)*c.q*c.own,d:c=>`땅 피해 ${c.e?40:30}회, 최대치`}),K('reef','산호 군락 (패시브)',{once:c=>5*c.q*c.rock*c.rate,d:c=>`등장할 때, 파티 땅 원소 애니모 ${c.rock}마리`})],
+ 일렁깨비:[K('rush','고스트 러시',{e:UP,once:c=>c.e?5+36*c.q2:36*c.q,d:'불 상태 이상 9중첩, 최대치'})],
+ 폼폼버드:[K('pop','뽀글뽀글존',{once:c=>30*c.q2,d:'거품 6개, 최대치'}),K('pool','뽀글뽀글존 물웅덩이 흡수',{off:1,once:()=>10})],
  위치햇풀:[K('yell','텐션 사운드',{e:UP,once:c=>c.e?15:10})],
  디텍배트:[K('kick','그림자 킥',{once:()=>15}),K('fan','물 부채꼴 공격',{off:1,once:()=>10,d:'약점 마크가 있는 대상'})],
- 볼트밍:[K('dash','충전 충격',{once:()=>5,m:10,d:'치명타일 때'})],
- 볼트맨티스:[K('crit','볼트 차지 (패시브)',{once:()=>4,m:20,d:'스킬 치명타'})],
- 가챠코:[K('blue','강화 버블',{once:c=>5*c.own,m:10,d:'파란색 버블'})],
- 벌크비:[K('honey','꿀즙 운반 (패시브)',{once:()=>4,m:20,u:'개',d:'꿀즙 획득'})],
- 캡틴크랩:[K('gold','격투',{e:UP,once:c=>c.e?4:0,m:10,d:c=>c.e?'명중했을 때':'강화 스킬이어야 에너지를 회복합니다'})],
- 샹들라젤리:[K('water','워터 블래스트',{once:()=>2,m:30,u:'초',d:'맞히는 시간'})]};
+ 볼트밍:[K('dash','충전 충격',{once:()=>5,d:'치명타일 때'})],
+ 볼트맨티스:[K('crit','볼트 차지 (패시브)',{once:()=>4,d:'스킬 치명타'})],
+ 가챠코:[K('blue','강화 버블',{once:c=>5*c.own,d:'파란색 버블'})],
+ 벌크비:[K('honey','꿀즙 운반 (패시브)',{once:()=>4,d:'꿀즙 1개 획득'})],
+ 캡틴크랩:[K('gold','격투',{e:UP,once:c=>c.e?4:0,d:c=>c.e?'명중했을 때':'강화 스킬이어야 에너지를 회복합니다'})],
+ 샹들라젤리:[K('water','워터 블래스트',{off:1,flat:()=>2,d:'맞히는 동안'})]};
 const SELF={
  스타저드:[K('star','유성 활강',{sp:()=>.1,s:10,d:'같은 대상을 3회 맞혔을 때'})],
  누니용사:[K('armor','무장 경화 (궁극기)',{sp:()=>.1,s:15})],
@@ -200,21 +200,20 @@ const SELF={
 const FOODS=[{id:'none',n:'음식 없음',sp:0,t:''},{id:'7000106',n:'스노우 아인슈페너',sp:.05,t:'파티 전체 에너지 회복 효율 5% 증가 (10분)'}];
 const supOf=id=>SUP[AN[id].n]||[],ownOf=id=>[...(SELF[AN[id].n]||[]),...supOf(id)];
 const cntOf=(s,e)=>Math.min(4,Math.max(1,[s.a,...s.party.map(p=>p.id)].filter(i=>i&&AN[i].e.includes(e)).length));
-const nOf=(s,b,x)=>b.o?x.n??({dark:cntOf(s,'Dark'),rock:cntOf(s,'Rock')}[b.o[2]]??b.o[2]):0;
-const ctx=(s,b,ep,x={})=>({q:qOf(ep),q2:qOf(ep,.0012,1.4),rate:rateOf(+s.lv||1,+s.ep||0),own:rateOf(+s.lv||1,+ep||0),e:!!x.e,n:nOf(s,b,x)});
+const ctx=(s,ep,x={})=>({q:qOf(ep),q2:qOf(ep,.0012,1.4),rate:rateOf(+s.lv||1,+s.ep||0),own:rateOf(+s.lv||1,+ep||0),e:!!x.e,dark:cntOf(s,'Dark'),rock:cntOf(s,'Rock')});
 const whyNot=(b,s)=>b.need&&!AN[s.a].e.includes(b.need)?`${EN[b.need]} 원소 애니모에게만 적용됩니다`:'';
 const listOf=s=>[...ownOf(s.a).map(b=>{const x=s.own[b.k]||{};return['own',s.a,s.ep,b,x,!!x.on]}),...s.party.flatMap((p,i)=>p.id?supOf(p.id).map(b=>{const x=p.b[b.k]||{};return[i,p.id,p.ep,b,x,x.on??!b.off]}):[])];
 function calc(s,skip){
  const act=[],seen={},once=[];let sp=0,flat=0;
  const add=(k,name,a,b)=>{act.push([k,name]);if(k!==skip){sp+=a;flat+=b}};
- for(const[,id,ep,b,x,on]of listOf(s)){if(!on||whyNot(b,s))continue;const c=ctx(s,b,ep,x),nm=`${AN[id].n} ${b.name}`;
+ for(const[,id,ep,b,x,on]of listOf(s)){if(!on||whyNot(b,s))continue;const c=ctx(s,ep,x),nm=`${AN[id].n} ${b.name}`;
   if((b.sp||b.flat)&&!seen[b.k]){seen[b.k]=1;add(b.k,nm,b.sp?b.sp(c):0,b.flat?b.flat(c):0)}
-  if(b.once){const n=x.c??1,v=b.once(c)*n;if(v)once.push([nm,n,v,b.u||'회'])}}
+  if(b.once){const v=b.once(c);if(v)once.push([nm,v])}}
  const f=FOODS.find(f=>f.id===s.food);if(f&&f.sp)add('food','음식 '+f.n,f.sp,0);
  if(+s.etc)add('etc','그 밖의 회복 속도 버프',s.etc/100,0);
  const rate=rateOf(+s.lv||1,+s.ep||0),base=BASE*rate,nat=base*(1+sp);
- return{rate,base,sp,nat,flat,total:nat+flat,act,once,burst:once.reduce((a,x)=>a+x[2],0)}}
-const $=i=>document.getElementById(i),KEY='aniimo-ep-2';
+ return{rate,base,sp,nat,flat,total:nat+flat,act,once,burst:once.reduce((a,x)=>a+x[1],0)}}
+const $=i=>document.getElementById(i),KEY='aniimo-ep-3';
 const im=k=>k?`<img src="data:image/webp;base64,${IMG[k]}" alt="">`:'',elImg=e=>im('ui_icontmp_element_'+e.toLowerCase());
 const ORDER=['Fire','Water','Grass','Electric','Ice','Wind','Rock','Dark','Holy'];
 const label=a=>a.n+(a.e.length>1?` (${a.e.map(e=>EN[e]).join('·')})`:'');
@@ -239,8 +238,7 @@ function fillPick(i){const e0=pOpen[i],id=S.party[i].id;
 $('party').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset,i=+(d.i??d.clr);
  if(d.pe){pOpen[i]=pOpen[i]===d.pe?null:d.pe;fillPick(i);$('pEls'+i).querySelector(`[data-pe=${d.pe}]`).focus({preventScroll:true})}
  else{const e=pOpen[i]||ORDER[0],id=d.pa||'',p=S.party[i];if(id!==p.id)S.party[i]={id,ep:'',b:{}};pOpen[i]=null;fillParty(i);draw();$('pEls'+i).querySelector(`[data-pe=${e}]`).focus({preventScroll:true})}};
-const sel=(id,name,w,k,f,L)=>`<label>${name}<select id="${id}" data-w="${w}" data-k="${k}" data-f="${f}">${L.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`;
-const buffRow=(b,w,x,on)=>{const id=w+'-'+b.k,O=(b.e?`<label class="up"><input type="checkbox" data-w="${w}" data-k="${b.k}" data-f="e"${x.e?' checked':''}>${b.e}</label>`:'')+(b.o?sel('n-'+id,b.o[0],w,b.k,'n',b.o[1]):'')+(b.once?sel('c-'+id,b.u==='초'?'시간':b.u==='개'?'개수':'횟수',w,b.k,'c',Array.from({length:b.m||5},(_,i)=>[i+1,i+1+(b.u||'회')])):'');
+const buffRow=(b,w,x,on)=>{const id=w+'-'+b.k,O=(b.e?`<label class="up"><input type="checkbox" data-w="${w}" data-k="${b.k}" data-f="e"${x.e?' checked':''}>${b.e}</label>`:'');
  return`<div class="buff sk"><label class="ttl"><input type="checkbox" data-w="${w}" data-k="${b.k}" data-f="on"${on?' checked':''}><span><b>${b.name}</b><span class="desc" id="d-${id}"></span></span></label>${O?`<div class="opts">${O}</div>`:''}</div>`};
 function fillOwn(){const L=ownOf(S.a);$('own').hidden=!L.length;$('own').innerHTML=L.length?'<h3>이 애니모가 직접 쓰는 스킬</h3>'+L.map(b=>{const x=S.own[b.k]||{};return buffRow(b,'own',x,x.on)}).join(''):''}
 function fillParty(i){const p=S.party[i],L=p.id?supOf(p.id):[];fillPick(i);$('pName'+i).textContent=p.id?label(AN[p.id]):'선택 안 함';$('pName'+i).className='pname'+(p.id?'':' dim');$('pClr'+i).hidden=!p.id;
@@ -254,20 +252,19 @@ document.querySelector('main').addEventListener('input',ev=>{const t=ev.target,d
  else if(t.id==='etc')S.etc=num(t.value,1000);
  else if(t.id==='food')S.food=t.value;
  else if(/^pe\d$/.test(t.id))S.party[+t.id[2]].ep=num(t.value,9999);
- else if(d.f)(bag(d.w)[d.k]??={})[d.f]=t.type==='checkbox'?t.checked:+t.value;
+ else if(d.f)(bag(d.w)[d.k]??={})[d.f]=t.checked;
  draw()});
 function draw(){const r=calc(S),seen={},o=$('out');$('picked').textContent=`(선택: ${label(AN[S.a])})`;
- for(const[w,id,ep,b,x,on]of listOf(S)){const c=ctx(S,b,ep,x),no=whyNot(b,S),dup=on&&(b.sp||b.flat)&&seen[b.k],T=[],i=w+'-'+b.k,time=b.s?` (${b.s}초)`:'';if(on&&!no)seen[b.k]=1;
+ for(const[w,id,ep,b,x,on]of listOf(S)){const c=ctx(S,ep,x),no=whyNot(b,S),dup=on&&(b.sp||b.flat)&&seen[b.k],T=[],i=w+'-'+b.k,time=b.s?` (${b.s}초)`:'';if(on&&!no)seen[b.k]=1;
   const src=[b.sp,b.flat,b.once].join(),miss=ep===''&&/c\.(q|own)/.test(src),v=b.once?b.once(c):0,note=typeof b.d==='function'?b.d(c):b.d;
-  if(b.sp)T.push(`회복 속도 ${P(b.sp(c))} 증가${time}`);if(b.flat)T.push(`초당 ${N(b.flat(c))} EP 회복${time}`);if(v)T.push(b.u?`1${b.u}에 ${N(v)} EP 회복`:`${b.sp||b.flat?'바로 ':''}${N(v)} EP 회복`);
-  const d=$('d-'+i);d.textContent=[T.join(', '),note,no,dup?'같은 버프가 이미 있어 한 번만 적용됩니다':'',miss?'이 애니모의 에너지회복을 넣어야 정확합니다':''].filter(Boolean).join('. ');d.className='desc'+((no||dup||miss)&&on?' no':'');
-  if(b.o)$('n-'+i).value=c.n;if(b.once){$('c-'+i).value=x.c??1;$('c-'+i).parentElement.hidden=!v}}
+  if(b.sp)T.push(`회복 속도 ${P(b.sp(c))} 증가${time}`);if(b.flat)T.push(`초당 ${N(b.flat(c))} EP 회복${time}`);if(v)T.push(`${b.sp||b.flat?'바로 ':''}${N(v)} EP 회복`);
+  const d=$('d-'+i);d.textContent=[T.join(', '),note,no,dup?'같은 버프가 이미 있어 한 번만 적용됩니다':'',miss?'이 애니모의 에너지회복을 넣어야 정확합니다':''].filter(Boolean).join('. ');d.className='desc'+((no||dup||miss)&&on?' no':'');}
  const f=FOODS.find(f=>f.id===S.food);$('fPic').innerHTML=f.sp?im('ui_item_'+f.id):'';$('fD').textContent=f.t;store.set(S);
  const miss=!+S.lv?'레벨을 넣으세요.':S.ep===''?'에너지회복을 넣으세요.':'';
  if(miss){o.innerHTML=`<p class="msg" role="status">${miss}</p>`;$('bar').textContent=miss;return}
  let h=`<div class="big"><div class="crit"><span>1초당</span><strong>${r.total.toFixed(2)}<span class="unit" style="display:inline">EP</span></strong></div><div><span>한 칸(10 EP) 차는 시간</span><strong>${(10/r.total).toFixed(1)}<span class="unit" style="display:inline">초</span></strong></div></div>`;
  h+=`<table class="sub"><thead><tr><th>내역</th><th>1초당 EP</th></tr></thead><tbody><tr><td>버프 없을 때 (배율 ${r.rate.toFixed(3)})</td><td>${r.base.toFixed(2)}</td></tr>${r.sp?`<tr><td>회복 속도 +${P(r.sp)}</td><td>+${(r.nat-r.base).toFixed(2)}</td></tr>`:''}${r.flat?`<tr><td>따로 더해지는 회복</td><td>+${r.flat.toFixed(2)}</td></tr>`:''}</tbody></table>`;
- if(r.once.length)h+=`<table class="sub"><thead><tr><th>바로 들어오는 회복</th><th>EP</th></tr></thead><tbody>${r.once.map(([n,c,v,u])=>`<tr><td>${n}${c>1||u!=='회'?` (${c}${u})`:''}</td><td>+${v.toFixed(1)}</td></tr>`).join('')}${r.once.length>1?`<tr><td>합계</td><td>+${r.burst.toFixed(1)}</td></tr>`:''}</tbody></table>`;
+ if(r.once.length)h+=`<table class="sub"><thead><tr><th>바로 들어오는 회복</th><th>EP</th></tr></thead><tbody>${r.once.map(([n,v])=>`<tr><td>${n}</td><td>+${v.toFixed(1)}</td></tr>`).join('')}${r.once.length>1?`<tr><td>합계</td><td>+${r.burst.toFixed(1)}</td></tr>`:''}</tbody></table>`;
  h+=`<table class="sub"><thead><tr><th>모을 에너지</th><th>걸리는 시간</th></tr></thead><tbody>${[30,50,100].map(x=>`<tr><td>${x} EP (${x/10}칸)</td><td>${x>r.burst?((x-r.burst)/r.total).toFixed(1)+'초':'바로'}</td></tr>`).join('')}</tbody></table>`;if(r.burst)h+='<p class="msg">바로 들어오는 회복을 먼저 받고 남은 만큼 채우는 시간입니다.</p>';
  if(base!==null)h+=`<p class="cmp">저장한 기준보다 회복량 <b>${pc(r.total/base-1)}</b></p>`;
  const g=r.act.map(([k,n])=>[n,r.total/calc(S,k).total-1]).sort((a,b)=>b[1]-a[1]);
